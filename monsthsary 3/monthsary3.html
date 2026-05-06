@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A Museum of Giselle — III Months</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson: #8B0000;
+      --crimson-light: #C41E3A;
+      --crimson-glow: #FF2040;
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --black: #0A0A0A;
+      --dark: #1A0808;
+      --off-white: #F5EDD6;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    .cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--crimson-glow); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed; width: 40px; height: 40px;
+      border: 1px solid var(--crimson-light); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.12s ease; opacity: 0.6;
+    }
+
+    /* PARTICLES */
+    #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* NOISE */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1; opacity: 0.35;
+    }
+
+    /* ===================== HERO ===================== */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 2; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 40%, #3D0000 0%, #1A0000 40%, #0A0A0A 100%);
+    }
+    .hero-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.88) 100%);
+    }
+    .corner-frame {
+      position: absolute; width: 80px; height: 80px;
+      opacity: 0; animation: fadeIn 1.5s ease forwards 1s;
+    }
+    .corner-frame::before, .corner-frame::after {
+      content: ''; position: absolute; background: var(--gold);
+    }
+    .corner-frame::before { width: 100%; height: 1px; }
+    .corner-frame::after  { width: 1px; height: 100%; }
+    .corner-frame.tl { top: 40px; left: 40px; }
+    .corner-frame.tr { top: 40px; right: 40px; transform: scaleX(-1); }
+    .corner-frame.bl { bottom: 40px; left: 40px; transform: scaleY(-1); }
+    .corner-frame.br { bottom: 40px; right: 40px; transform: scale(-1); }
+
+    .museum-badge {
+      font-size: 0.7rem; letter-spacing: 0.5em; text-transform: uppercase;
+      color: var(--gold); border: 1px solid var(--gold);
+      padding: 6px 24px; margin-bottom: 40px;
+      opacity: 0; animation: fadeUp 1s ease forwards 0.5s;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      font-weight: 900; font-style: italic;
+      line-height: 0.9; text-align: center;
+      color: var(--off-white);
+      text-shadow: 0 0 80px rgba(139,0,0,0.6), 0 0 160px rgba(139,0,0,0.3);
+      opacity: 0; animation: fadeUp 1.2s ease forwards 0.8s;
+    }
+    .hero-title span { color: var(--crimson-light); display: block; }
+    .hero-subtitle {
+      font-family: 'IM Fell English', serif; font-style: italic;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      color: var(--gold-light); letter-spacing: 0.15em; margin-top: 24px;
+      opacity: 0; animation: fadeUp 1s ease forwards 1.2s;
+    }
+    .hero-date {
+      margin-top: 16px; font-size: 0.75rem; letter-spacing: 0.4em;
+      text-transform: uppercase; color: rgba(201,168,76,0.6);
+      opacity: 0; animation: fadeUp 1s ease forwards 1.5s;
+    }
+    .scroll-cue {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 1s ease forwards 2s;
+    }
+    .scroll-cue span {
+      font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: rgba(201,168,76,0.5);
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ===================== MUSIC PLAYER ===================== */
+    .music-player {
+      position: fixed; bottom: 30px; right: 30px; z-index: 100;
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(10,10,10,0.92);
+      border: 1px solid rgba(201,168,76,0.3); border-radius: 50px;
+      padding: 10px 20px 10px 10px;
+      backdrop-filter: blur(20px);
+      cursor: pointer; transition: all 0.3s;
+    }
+    .music-player:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(139,0,0,0.3); }
+    .music-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--crimson); border: none; color: white;
+      font-size: 0.9rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .music-btn:hover { background: var(--crimson-light); transform: scale(1.1); }
+    .music-info { line-height: 1.3; }
+    .music-title { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+    .music-artist { font-size: 0.6rem; color: rgba(245,237,214,0.5); }
+    .vinyl {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--gold); position: relative;
+      animation: spin 4s linear infinite; animation-play-state: paused;
+      flex-shrink: 0;
+    }
+    .vinyl::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--crimson); border: 1px solid var(--gold);
+    }
+    .vinyl.playing { animation-play-state: running; }
+
+    /* ===================== SECTION HEADERS ===================== */
+    .section-header { text-align: center; padding: 80px 20px 40px; position: relative; z-index: 2; }
+    .section-label {
+      font-size: 0.6rem; letter-spacing: 0.6em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px; display: block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-style: italic; color: var(--off-white); line-height: 1.1;
+    }
+    .section-divider {
+      display: flex; align-items: center; gap: 16px;
+      justify-content: center; margin-top: 24px;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; width: 80px; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold));
+    }
+    .section-divider::after { background: linear-gradient(to left, transparent, var(--gold)); }
+    .divider-gem {
+      width: 8px; height: 8px; background: var(--crimson-light);
+      transform: rotate(45deg); box-shadow: 0 0 10px var(--crimson-glow);
+    }
+
+    /* ===================== GALLERY ===================== */
+    #gallery { position: relative; z-index: 2; padding: 20px 0 100px; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 70px 50px;
+      max-width: 1200px; margin: 0 auto; padding: 0 40px;
+    }
+
+    .painting-slot {
+      position: relative;
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .painting-slot.visible { opacity: 1; transform: translateY(0); }
+
+    .painting-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.6rem; letter-spacing: 0.5em;
+      color: rgba(201,168,76,0.45); text-transform: uppercase;
+      margin-bottom: 12px; text-align: center;
+    }
+
+    .frame-outer {
+      position: relative; padding: 14px;
+      background: linear-gradient(135deg, #2A1A00, #5C3800, #2A1A00, #8B6000, #2A1A00);
+      box-shadow:
+        0 0 0 2px #8B6000,
+        0 0 0 4px #1A0D00,
+        0 0 0 6px #C9A84C,
+        10px 10px 35px rgba(0,0,0,0.85),
+        -2px -2px 20px rgba(139,0,0,0.15),
+        inset 0 0 20px rgba(0,0,0,0.5);
+      cursor: pointer; transition: all 0.4s ease;
+    }
+    .frame-outer::before {
+      content: ''; position: absolute; inset: 4px;
+      border: 1px solid rgba(201,168,76,0.35); pointer-events: none;
+    }
+    .frame-outer:hover {
+      box-shadow:
+        0 0 0 2px #C9A84C,
+        0 0 0 4px #1A0D00,
+        0 0 0 6px #E8C97A,
+        14px 14px 45px rgba(0,0,0,0.9),
+        0 0 60px rgba(139,0,0,0.35),
+        inset 0 0 20px rgba(0,0,0,0.5);
+      transform: translateY(-5px) rotate(0.3deg);
+    }
+
+    .frame-inner {
+      position: relative; aspect-ratio: 3/4;
+      overflow: hidden; background: var(--dark);
+    }
+    .frame-inner img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.6s ease, filter 0.5s ease;
+    }
+    .frame-outer:hover .frame-inner img {
+      transform: scale(1.05);
+      filter: brightness(1.06) contrast(1.04) saturate(1.08);
+    }
+    .frame-inner::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%, rgba(139,0,0,0.06) 100%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .frame-outer:hover .frame-inner::after { opacity: 1; }
+
+    /* COMPLIMENT CARD */
+    .compliment-card {
+      background: linear-gradient(160deg, rgba(26,8,8,0.97), rgba(12,12,12,0.98));
+      border: 1px solid rgba(201,168,76,0.18);
+      border-top: 2px solid var(--crimson-light);
+      padding: 26px 22px 22px;
+      position: relative; overflow: hidden;
+    }
+    .compliment-card::before {
+      content: '\201C';
+      position: absolute; top: -14px; left: 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem; color: rgba(139,0,0,0.25); line-height: 1;
+      pointer-events: none;
+    }
+    .compliment-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(201,168,76,0.2), transparent);
+    }
+    .compliment-title {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1rem; color: var(--gold-light);
+      margin-bottom: 10px; padding-left: 20px;
+    }
+    .compliment-text {
+      font-family: 'IM Fell English', serif; font-style: italic;
+      font-size: 0.92rem; line-height: 1.85;
+      color: rgba(245,237,214,0.82); padding-left: 20px;
+    }
+    .compliment-tag {
+      display: inline-block; margin-top: 14px; margin-left: 20px;
+      font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--crimson-light);
+      border-left: 2px solid var(--crimson-light); padding-left: 8px;
+    }
+
+    /* ===================== LIGHTBOX ===================== */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.96);
+      z-index: 600; display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all 0.4s;
+      backdrop-filter: blur(14px);
+    }
+    .lightbox.active { opacity: 1; visibility: visible; }
+    .lightbox-content {
+      max-width: 90vw; max-height: 90vh;
+      display: flex; gap: 48px; align-items: flex-start;
+    }
+    .lightbox-img-wrap { position: relative; flex-shrink: 0; }
+    .lightbox-img-wrap img {
+      max-width: 52vw; max-height: 85vh; object-fit: contain;
+      border: 8px solid transparent;
+      background: linear-gradient(#0A0A0A, #0A0A0A) padding-box,
+                  linear-gradient(135deg, #C9A84C, #8B6000, #C9A84C) border-box;
+      box-shadow: 0 0 80px rgba(139,0,0,0.5);
+    }
+    .lightbox-text { max-width: 300px; padding-top: 20px; }
+    .lightbox-num {
+      font-size: 0.6rem; letter-spacing: 0.5em; text-transform: uppercase;
+      color: rgba(201,168,76,0.5); margin-bottom: 16px;
+    }
+    .lightbox-title {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.8rem; color: var(--off-white); line-height: 1.2; margin-bottom: 20px;
+    }
+    .lightbox-quote {
+      font-family: 'IM Fell English', serif; font-style: italic;
+      font-size: 1rem; line-height: 1.9; color: rgba(245,237,214,0.78);
+      border-left: 2px solid var(--crimson-light); padding-left: 20px;
+    }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 20px;
+      background: none; border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); width: 44px; height: 44px;
+      cursor: pointer; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .lightbox-close:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+    /* ===================== LOVE LETTER ===================== */
+    #letter { position: relative; z-index: 2; padding: 80px 20px 120px; text-align: center; }
+    .letter-wrap {
+      max-width: 680px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(26,8,8,0.85), rgba(10,10,10,0.92));
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 60px; position: relative;
+      box-shadow: 0 0 80px rgba(139,0,0,0.18);
+    }
+    .letter-wrap::before {
+      content: ''; position: absolute; inset: 8px;
+      border: 1px solid rgba(201,168,76,0.1); pointer-events: none;
+    }
+    .wax-seal {
+      width: 60px; height: 60px;
+      background: radial-gradient(circle, var(--crimson-light), var(--crimson));
+      border-radius: 50%; margin: 0 auto 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 0 20px rgba(196,30,58,0.5), inset 0 -3px 6px rgba(0,0,0,0.3);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    .letter-body {
+      font-family: 'IM Fell English', serif; font-style: italic;
+      font-size: 1.08rem; line-height: 2.2;
+      color: rgba(245,237,214,0.85); text-align: left;
+    }
+    .letter-sign {
+      margin-top: 32px; text-align: right;
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.2rem; color: var(--gold-light);
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 2;
+      text-align: center; padding: 40px 20px 60px;
+      border-top: 1px solid rgba(201,168,76,0.12);
+    }
+    footer p { font-size: 0.65rem; letter-spacing: 0.3em; color: rgba(201,168,76,0.3); text-transform: uppercase; }
+    .footer-hearts { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+    .heart { color: var(--crimson-light); font-size: 0.7rem; animation: heartbeat 1.5s ease-in-out infinite; }
+    .heart:nth-child(2) { animation-delay: 0.2s; }
+    .heart:nth-child(3) { animation-delay: 0.4s; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp  { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes scrollPulse { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
+    @keyframes glowPulse {
+      0%,100% { box-shadow: 0 0 20px rgba(196,30,58,0.5), inset 0 -3px 6px rgba(0,0,0,0.3); }
+      50%      { box-shadow: 0 0 45px rgba(196,30,58,0.85), 0 0 70px rgba(139,0,0,0.3), inset 0 -3px 6px rgba(0,0,0,0.3); }
+    }
+    @keyframes heartbeat {
+      0%,100%{transform:scale(1);} 25%{transform:scale(1.3);}
+      40%{transform:scale(1);}     60%{transform:scale(1.1);}
+    }
+
+    @media (max-width: 768px) {
+      .gallery-grid { grid-template-columns: 1fr; padding: 0 20px; gap: 50px; }
+      .lightbox-content { flex-direction: column; }
+      .lightbox-img-wrap img { max-width: 88vw; }
+      .lightbox-text { max-width: 88vw; }
+      .letter-wrap { padding: 36px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- ================================================================
+    MUSIC PLAYER
+    HOW TO ADD THE SONG:
+    1. Download "Paradise" by Chase Atlantic (as an MP3 file)
+    2. Rename the file to:  paradise.mp3
+    3. Put it in the SAME FOLDER as this HTML file
+    Done! The player will work automatically.
+  ================================================================ -->
+  <div class="music-player" onclick="toggleMusic()">
+    <div class="vinyl" id="vinyl"></div>
+    <div class="music-info">
+      <div class="music-title">Paradise</div>
+      <div class="music-artist">Chase Atlantic</div>
+    </div>
+    <button class="music-btn" id="musicBtn">▶</button>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="paradise.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ================================================================
+    HERO SECTION
+  ================================================================ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-vignette"></div>
+    <div class="corner-frame tl"></div>
+    <div class="corner-frame tr"></div>
+    <div class="corner-frame bl"></div>
+    <div class="corner-frame br"></div>
+    <div style="position:relative;z-index:2;text-align:center;">
+      <div class="museum-badge">An Elle Art Exhibition</div>
+      <h1 class="hero-title">
+        You Are An<br>
+        <span>Masterpiece my love</span>
+      </h1>
+      <p class="hero-subtitle">for our third month together my love</p>
+      <p class="hero-date">The Gallery of Everything that you are my love</p>
+    </div>
+    <div class="scroll-cue">
+      <span>Enter the Gallery</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+    GALLERY SECTION
+
+    HOW TO EDIT EACH PAINTING:
+    ① Find the painting you want to edit (PAINTING 1, PAINTING 2, etc.)
+    ② Change the image:
+         src="photo1.jpg"  →  replace with your actual image filename
+         (put the image files in the same folder as this HTML file)
+    ③ Change the title:
+         Edit the text inside <h4 class="compliment-title">...</h4>
+    ④ Change the compliment:
+         Edit the text inside <p class="compliment-text">...</p>
+
+    That's all! Do steps ②–④ for each of the 5 paintings.
+  ================================================================ -->
+  <section id="gallery">
+    <div class="section-header">
+      <span class="section-label">The Exhibition</span>
+      <h2 class="section-title">Works of Extraordinary<br>Brilliance</h2>
+      <div class="section-divider"><div class="divider-gem"></div></div>
+    </div>
+
+    <div class="gallery-grid">
+
+
+      <!-- ╔══════════════════════════════════════╗
+           ║           PAINTING 1                 ║
+           ╚══════════════════════════════════════╝ -->
+      <div class="painting-slot" data-index="0">
+        <p class="painting-number">No. 001 — The Collection</p>
+        <div class="frame-outer" onclick="openLightbox(0)">
+          <div class="frame-inner">
+            <img src="photo1.jpg" alt="Portrait 1">
+            <!-- ↑ CHANGE "photo1.jpg" to your image filename -->
+          </div>
+        </div>
+        <div class="compliment-card">
+          <h4 class="compliment-title">Portrait in Golden Light</h4>
+          <!-- ↑ CHANGE the title above -->
+          <p class="compliment-text">
+            You have the kind of beauty that catches people off guard — a kind of beauty that fills the room with light. I am so lucky to be able to gaze upon it every day. and i shall never forsake the sight of you my love.
+          </p>
+          <!-- ↑ CHANGE the words above to your own -->
+          <span class="compliment-tag">In the Collection</span>
+        </div>
+      </div>
+
+
+      <!-- ╔══════════════════════════════════════╗
+           ║           PAINTING 2                 ║
+           ╚══════════════════════════════════════╝ -->
+      <div class="painting-slot" data-index="1">
+        <p class="painting-number">No. 002 — The Collection</p>
+        <div class="frame-outer" onclick="openLightbox(1)">
+          <div class="frame-inner">
+            <img src="photo2.jpg" alt="Portrait 2">
+            <!-- ↑ CHANGE "photo2.jpg" to your image filename -->
+          </div>
+        </div>
+        <div class="compliment-card">
+          <h4 class="compliment-title">Study in Strength</h4>
+          <!-- ↑ CHANGE the title above -->
+          <p class="compliment-text">
+            I have watched you grow for the past 3 months and push through things that would have made people give up. And every single time, you came out brighter. I deeply so proud of what you have became my love, deeply proud of every improvement you have made.
+          </p>
+          <!-- ↑ CHANGE the words above to your own -->
+          <span class="compliment-tag">In the Collection</span>
+        </div>
+      </div>
+
+
+      <!-- ╔══════════════════════════════════════╗
+           ║           PAINTING 3                 ║
+           ╚══════════════════════════════════════╝ -->
+      <div class="painting-slot" data-index="2">
+        <p class="painting-number">No. 003 — The Collection</p>
+        <div class="frame-outer" onclick="openLightbox(2)">
+          <div class="frame-inner">
+            <img src="photo3.jpg" alt="Portrait 3">
+            <!-- ↑ CHANGE "photo3.jpg" to your image filename -->
+          </div>
+        </div>
+        <div class="compliment-card">
+          <h4 class="compliment-title">The Girl Who Chose Us</h4>
+          <!-- ↑ CHANGE the title above -->
+          <p class="compliment-text">
+            Of everything that you do in a day, you choosing us is the one I am most grateful for. I hope you will keep choosing us. I will spend every day making sure you that you are loved and cherished so you may never feel forsaken — because you deserve someone who shows up, and I want to be that person for you.
+          </p>
+          <!-- ↑ CHANGE the words above to your own -->
+          <span class="compliment-tag">In the Collection</span>
+        </div>
+      </div>
+
+
+      <!-- ╔══════════════════════════════════════╗
+           ║           PAINTING 4                 ║
+           ╚══════════════════════════════════════╝ -->
+      <div class="painting-slot" data-index="3">
+        <p class="painting-number">No. 004 — The Collection</p>
+        <div class="frame-outer" onclick="openLightbox(3)">
+          <div class="frame-inner">
+            <img src="photo4.jpg" alt="Portrait 4">
+            <!-- ↑ CHANGE "photo4.jpg" to your image filename -->
+          </div>
+        </div>
+        <div class="compliment-card">
+          <h4 class="compliment-title">Achievements in Bloom</h4>
+          <!-- ↑ CHANGE the title above -->
+          <p class="compliment-text">
+            Every achievement you have earned, every goal you have reached — I have been watching, and I am in awe. You work so hard and you deserve every good thing that comes to you. I will always be your biggest supporter, no matter what you are chasing.
+          </p>
+          <!-- ↑ CHANGE the words above to your own -->
+          <span class="compliment-tag">In the Collection</span>
+        </div>
+      </div>
+
+
+      <!-- ╔══════════════════════════════════════╗
+           ║           PAINTING 5                 ║
+           ╚══════════════════════════════════════╝ -->
+      <div class="painting-slot" data-index="4">
+        <p class="painting-number">No. 005 — The Collection</p>
+        <div class="frame-outer" onclick="openLightbox(4)">
+          <div class="frame-inner">
+            <img src="photo5.jpg" alt="Portrait 5">
+            <!-- ↑ CHANGE "photo5.jpg" to your image filename -->
+          </div>
+        </div>
+        <div class="compliment-card">
+          <h4 class="compliment-title">Three Months of You</h4>
+          <!-- ↑ CHANGE the title above -->
+          <p class="compliment-text">
+            For the three months of loving you and here I am still discovering new reasons on why you are my favorite person. You are more than I could have asked for — beautiful, strong, real, and endlessly worth it. Here is to every month that comes after this one.
+          </p>
+          <!-- ↑ CHANGE the words above to your own -->
+          <span class="compliment-tag">In the Collection</span>
+        </div>
+      </div>
+
+
+    </div><!-- /gallery-grid -->
+  </section>
+
+  <!-- ================================================================
+    LOVE LETTER — edit the paragraphs inside .letter-body
+  ================================================================ -->
+  <section id="letter">
+    <div class="section-header">
+      <span class="section-label">A Letter to the Masterpiece</span>
+      <h2 class="section-title">From the Luckiest<br>Overseer</h2>
+      <div class="section-divider"><div class="divider-gem"></div></div>
+    </div>
+    <div class="letter-wrap">
+      <div class="wax-seal">♥</div>
+      <div class="letter-body">
+        <!-- ↓ EDIT THIS LETTER however you like ↓ -->
+        <p>Sometimes i look at you and i forgot how to truly speak like words arent made enough for someone like you my love.</p>
+        <br>
+        <p>Theres something just so gentle about you, like you were made out of a quiet light and soft mornings. the way your skin and eyes seems to holc warmth, like a place i have found a sanctuary in, for where i could rest without wanting to leave.</p>
+        <br>
+        <p>and your eyes, those brown eyes, they dont just look, they feel and carry warmth, they carry the stories you have survived, comfort, and something so deep and mesmerizing,</p>
+        <br>
+        <p>you arent beautiful in a simple way love, your beauty is the type that stays and linger on ones mind. the kind that feels unreal, something so ethereal, that i shouldnt be lucky to have.</p>
+        <br>
+        <p>youre my everything and somehow you are the most amazing person i have ever known.</p>
+        <br>
+        <p>and i dont think youll fully ever understand how beautiful you are to me, because to me love, you are someone that i will worship and adore forever.</p>
+        <!-- ↑ EDIT THE LETTER ABOVE ↑ -->
+      </div>
+      <div class="letter-sign">— Yours, always dimebag</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>III Months &nbsp;·&nbsp; A Private Collection &nbsp;·&nbsp; Made with love</p>
+    <div class="footer-hearts">
+      <span class="heart">♥</span>
+      <span class="heart">♥</span>
+      <span class="heart">♥</span>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX — do not edit below this line -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div class="lightbox-content">
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+      <div class="lightbox-text">
+        <p class="lightbox-num"    id="lightboxNum"></p>
+        <h3 class="lightbox-title" id="lightboxTitle"></h3>
+        <p class="lightbox-quote"  id="lightboxQuote"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 80);
+    });
+
+    // PARTICLES
+    const canvas = document.getElementById('particles');
+    const ctx    = canvas.getContext('2d');
+    let   pts    = [];
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    function mkPt() {
+      return {
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        vx: (Math.random() - 0.5) * 0.35, vy: -(Math.random() * 0.55 + 0.15),
+        a: Math.random() * 0.55 + 0.1,
+        col: Math.random() > 0.5 ? '#8B0000' : '#C9A84C',
+        life: 0, max: Math.random() * 200 + 100
+      };
+    }
+    for (let i = 0; i < 90; i++) pts.push(mkPt());
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pts.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.life++;
+        const f = p.life > p.max * 0.7 ? 1 - (p.life - p.max * 0.7) / (p.max * 0.3) : 1;
+        ctx.globalAlpha = p.a * f;
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        if (p.life >= p.max || p.y < -10) pts[i] = mkPt();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    })();
+
+    // SCROLL REVEAL
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.painting-slot').forEach((el, i) => {
+      el.style.transitionDelay = (i * 0.12) + 's';
+      obs.observe(el);
+    });
+    const obs2 = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.style.opacity='1'; en.target.style.transform='translateY(0)'; }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.section-header, .letter-wrap').forEach(el => {
+      el.style.opacity='0'; el.style.transform='translateY(28px)';
+      el.style.transition='opacity 0.9s ease, transform 0.9s ease';
+      obs2.observe(el);
+    });
+
+    // LIGHTBOX
+    function openLightbox(index) {
+      const slot  = document.querySelector(`.painting-slot[data-index="${index}"]`);
+      const img   = slot.querySelector('.frame-inner img');
+      const title = slot.querySelector('.compliment-title').textContent;
+      const quote = slot.querySelector('.compliment-text').textContent.trim();
+      const num   = slot.querySelector('.painting-number').textContent;
+      document.getElementById('lightboxImg').src             = img.src;
+      document.getElementById('lightboxTitle').textContent   = title;
+      document.getElementById('lightboxQuote').textContent   = quote;
+      document.getElementById('lightboxNum').textContent     = num;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox(e) {
+      if (!e || e.target === document.getElementById('lightbox') || e.currentTarget.classList?.contains('lightbox-close')) {
+        document.getElementById('lightbox').classList.remove('active');
+      }
+    }
+
+    // MUSIC
+    let playing = false;
+    const audio    = document.getElementById('bgMusic');
+    const vinyl    = document.getElementById('vinyl');
+    const musicBtn = document.getElementById('musicBtn');
+
+    // Start at 2:27 (147 seconds) and autoplay
+    audio.currentTime = 192;
+    audio.addEventListener('canplay', () => {
+      if (!playing) {
+        audio.currentTime = 147;
+        audio.play().then(() => {
+          vinyl.classList.add('playing');
+          musicBtn.textContent = '⏸';
+          playing = true;
+        }).catch(() => {
+          // Autoplay blocked — wait for first user interaction
+          const unlock = () => {
+            audio.currentTime = 192;
+            audio.play().then(() => {
+              vinyl.classList.add('playing');
+              musicBtn.textContent = '⏸';
+              playing = true;
+            }).catch(() => {});
+            document.removeEventListener('click', unlock);
+            document.removeEventListener('touchstart', unlock);
+          };
+          document.addEventListener('click', unlock);
+          document.addEventListener('touchstart', unlock);
+        });
+      }
+    }, { once: true });
+
+    function toggleMusic() {
+      if (playing) {
+        audio.pause(); vinyl.classList.remove('playing'); musicBtn.textContent = '▶'; playing = false;
+      } else {
+        audio.play().catch(() => {}); vinyl.classList.add('playing'); musicBtn.textContent = '⏸'; playing = true;
+      }
+    }
+  </script>
+</body>
+</html>
